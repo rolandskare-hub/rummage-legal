@@ -3,293 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Rummage — point it at your fridge</title>
-<meta name="description" content="A free app that looks in your fridge and tells you what's for dinner. Buffalo-built, in beta.">
-<meta property="og:title" content="Rummage — point it at your fridge">
-<meta property="og:description" content="It tells you what's for dinner, from what you already have. Free beta.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://rolandskare-hub.github.io/rummage-legal/beta/">
-<meta property="og:image" content="https://rolandskare-hub.github.io/rummage-legal/beta/og.png">
-<meta property="og:image:width" content="2400">
-<meta property="og:image:height" content="1260">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://rolandskare-hub.github.io/rummage-legal/beta/og.png">
+<meta name="robots" content="noindex">
+<title>Rummage: Fridge to Dinner</title>
+<meta name="description" content="Take photos of your fridge and see what you can cook tonight. On the App Store and Google Play.">
 <meta name="theme-color" content="#FBF8F2">
+<!-- Served as rummage-legal/beta/. Until Dec 30 2026 this was the sign-up page of the summer's test: its iPhone link was closed and
+     nobody mailed the Android people it asked to wait (old audit row 81). A phone goes straight to its store; everybody else,
+     and a phone without scripts, gets the two links. It asks for nothing and stores nothing. -->
+<script>
+  (function () {
+    var ua = navigator.userAgent || "";
+    if (/android/i.test(ua)) location.replace("https://play.google.com/store/apps/details?id=com.rolandskare.rummage");
+    else if (/iphone|ipad|ipod/i.test(ua)) location.replace("https://apps.apple.com/app/id6793005518");
+  })();
+</script>
 <style>
-  /* ── Rummage palette, lifted from the app's day theme so the page and the product
-     look like the same thing. Deliberately light + high contrast. ── */
-  :root{
-    --bg:#FBF8F2; --panel:#FFFFFF; --cream:#F2ECDF; --ink:#2A241C; --muted:#8A7E6C;
-    --faint:#A79E8E; --line:#EBE3D3; --accent:#B4402E; --accent-soft:rgba(180,64,46,.09);
-    --green:#0F6E56; --green-bg:#e1f5ee;
-  }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{
-    background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
-    font-family:"Hanken Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-    line-height:1.5; padding:0 20px calc(40px + env(safe-area-inset-bottom));
-  }
-  .wrap{max-width:520px;margin:0 auto}
-  header{padding:44px 0 0;text-align:center}
-  .logo{font-family:Georgia,"Times New Roman",serif;font-size:30px;letter-spacing:-.4px}
-  .logo span{color:var(--accent)}
-  h1{
-    font-family:Georgia,"Times New Roman",serif;font-size:clamp(30px,8vw,40px);
-    line-height:1.12;letter-spacing:-.6px;margin:26px 0 0;text-align:center;
-  }
-  .sub{color:var(--muted);font-size:16.5px;margin:12px 0 0;text-align:center}
-  .steps{
-    background:var(--panel);border:1px solid var(--line);border-radius:18px;
-    margin:26px 0 0;padding:6px 4px;
-  }
-  .step{display:flex;gap:12px;align-items:flex-start;padding:13px 14px}
-  .step+.step{border-top:1px solid var(--line)}
-  .num{
-    flex:none;width:24px;height:24px;border-radius:12px;background:var(--ink);color:var(--bg);
-    font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;
-  }
-  .step p{font-size:14.5px}
-  .step b{font-weight:700}
-  form{margin:26px 0 0}
-  label{display:block;font-size:11px;font-weight:800;letter-spacing:1.6px;
-    text-transform:uppercase;color:var(--faint);margin:0 0 7px}
-  input{
-    width:100%;font:inherit;font-size:16px; /* 16px stops iOS zooming on focus */
-    background:var(--panel);border:1.5px solid var(--line);border-radius:14px;
-    padding:14px 15px;color:var(--ink);
-  }
-  input:focus{outline:none;border-color:var(--accent)}
-  .row{margin:0 0 13px}
-  button{
-    width:100%;font:inherit;font-size:16.5px;font-weight:800;cursor:pointer;
-    background:var(--accent);color:#FBF3EF;border:0;border-radius:14px;padding:16px;
-    margin-top:4px;
-  }
-  button:disabled{opacity:.55;cursor:default}
-  .fine{color:var(--faint);font-size:12.5px;text-align:center;margin:14px 0 0;line-height:1.5}
-  .err{color:var(--accent);font-size:14px;margin:12px 0 0;text-align:center;display:none}
-  /* result panel */
-  #done{display:none}
-  .ok{
-    background:var(--green-bg);border:1px solid rgba(15,110,86,.25);border-radius:18px;
-    padding:18px;margin:26px 0 0;
-  }
-  .ok h2{font-family:Georgia,serif;font-size:22px;font-weight:400;margin:0 0 6px}
-  .ok p{font-size:14.5px;color:#2c4a41}
-  .cta{
-    display:block;text-align:center;text-decoration:none;background:var(--ink);color:var(--bg);
-    font-weight:800;font-size:16.5px;border-radius:14px;padding:16px;margin:18px 0 0;
-  }
-  .warn{
-    background:var(--cream);border-radius:14px;padding:14px;margin:16px 0 0;
-    font-size:13.5px;color:#6b5f4d;
-  }
-  .warn b{color:var(--ink)}
-  footer{text-align:center;margin:34px 0 0;font-size:12.5px;color:var(--faint)}
-  footer a{color:var(--muted)}
+  body{background:#FBF8F2;color:#2A241C;line-height:1.5;padding:56px 20px 40px;text-align:center;
+    font-family:"Hanken Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  main{max-width:420px;margin:0 auto}
+  .logo{font-family:Georgia,"Times New Roman",serif;font-size:30px}
+  .logo span{color:#B4402E}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:32px;line-height:1.15;margin:28px 0 12px}
+  p{color:#6B5F4D;font-size:16.5px;margin:0 0 26px}
+  .store{display:block;text-decoration:none;background:#2A241C;color:#FBF8F2;font-weight:700;font-size:16.5px;
+    border-radius:14px;padding:16px;margin:0 0 12px}
+  footer{margin:28px 0 0;font-size:13px}
+  footer a{color:#6B5F4D}
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <header><div class="logo">Rummage<span>.</span></div></header>
-
-  <h1>Point it at your fridge.<br>It tells you what's for dinner.</h1>
-  <p class="sub">Real recipes from what you already have — not a shopping list of things you
-    don't. Free, and I'm looking for people to test it.</p>
-
-  <div id="signup">
-    <div class="steps">
-      <div class="step"><div class="num">1</div><p><b>Open your fridge and take a few photos.</b> Shelves, drawers, the door.</p></div>
-      <!-- step 2 used to promise "about fifteen seconds" (audit 2026-08-05 half-2). The only
-           evidence for that number was three prod scans, none of them the 3+ photo scans the app
-           now steers people toward, and scan-process runs one vision call per photo in sequence.
-           First thing a tester does is time it, so it says "a few moments" until there is a real
-           distribution worth quoting. -->
-      <div class="step"><div class="num">2</div><p><b>It works out what you have.</b> A few moments.</p></div>
-      <div class="step"><div class="num">3</div><p><b>Cook one of the dinners it gives you.</b> No shop needed.</p></div>
-    </div>
-
-    <form id="f" novalidate>
-      <div class="row">
-        <label for="name">First name</label>
-        <input id="name" name="name" type="text" autocomplete="given-name" placeholder="Alex" maxlength="80">
-      </div>
-      <div class="row">
-        <label for="email">Email</label>
-        <input id="email" name="email" type="email" inputmode="email" autocomplete="email"
-               placeholder="you@example.com" maxlength="254" required>
-      </div>
-      <button id="go" type="submit">Get the app</button>
-      <p class="err" id="err"></p>
-      <p class="fine">Your email is only so I can send install help and ask what you think.
-        Nothing else, and never passed on.</p>
-      <!-- shown only once this platform is paid: the people who tested for free were promised
-           free forever, and a card handed out in July should still be honoured in September -->
-      <div class="warn" id="grandfather" style="display:none">
-        <b>Already testing Rummage?</b> You keep it free, permanently. This only applies to
-        people starting from today.
-      </div>
-    </form>
-  </div>
-
-  <div id="done"></div>
-
-  <footer>
-    Built in Buffalo by the Power Up guy ·
-    <a href="https://rolandskare-hub.github.io/rummage-legal/">Privacy</a>
-  </footer>
-</div>
-
-<script>
-// ── FILL THESE TWO IN when the tracks go live. Until then the page still captures the
-// email and says "you're on the list", which is the correct behaviour pre-launch. ──
-var IOS_TESTFLIGHT_LINK = "https://testflight.apple.com/join/Kc3gfEm8";        // e.g. https://testflight.apple.com/join/XXXXXXXX
-var ANDROID_GROUP_JOIN  = "";        // https://groups.google.com/g/<group>
-var ANDROID_PLAY_OPTIN  = "";        // the Copy-button link from the closed track
-
-// ── BETA CLOSES (LAUNCH-SEQUENCE, ratified 7/28). The beta and the paid app share ONE url,
-// so the page has to tell the truth to whoever is standing in front of it. Set a date the day
-// the paid build goes live on that platform, in the visitor's own local terms (YYYY-MM-DD).
-// Empty = that platform is still free beta. iOS ~Aug 18-22, Android ~Aug 25-31.
-//
-// This is per-PLATFORM on purpose: iOS can be paid while Android is still a free beta, and an
-// Android visitor in that window must not be shown a price they cannot be charged. Anyone who
-// activated before their platform's date is grandfathered free forever, which is why the paid
-// copy still says so — the QR cards handed out earlier promised a free beta, and that promise
-// outlives the card.
-var IOS_PAID_FROM     = "";   // e.g. "2026-08-20"
-var ANDROID_PAID_FROM = "";   // e.g. "2026-08-27"
-var PRICE = "$4.99/month";
-// MODEL CHANGE 2026-08-24: there is NO free trial. Free = 10 lifetime scan sessions and the
-// basics stay free forever; Pro is the subscription. PAYWALL-SETUP.md is the plan of record
-// and supersedes the V28 trial references. This copy is dormant while both *_PAID_FROM are
-// empty, but it has to already be true on the day one of those dates is set.
-var FREE_SCANS = 10;
-
-function isPaid(plat) {
-  var from = plat === "ios" ? IOS_PAID_FROM : plat === "android" ? ANDROID_PAID_FROM : "";
-  if (!from) return false;
-  // date-only compare in local time: a visitor on the launch day should see the launch copy
-  var d = new Date(from + "T00:00:00");
-  return !isNaN(d) && Date.now() >= d.getTime();
-}
-
-// Swap the pitch before first paint so nobody sees "free" flash into "trial".
-(function applyOffer() {
-  var plat = platform();
-  if (!isPaid(plat)) return;
-  document.documentElement.setAttribute("data-offer", "paid");
-  var sub = document.querySelector(".sub");
-  if (sub) {
-    sub.innerHTML = "Real recipes from what you already have — not a shopping list of things you" +
-      " don't. <b>First " + FREE_SCANS + " fridge scans free</b>, then " + PRICE + ". Cancel any time.";
-  }
-  var step3 = document.querySelectorAll(".step p")[2];
-  if (step3) {
-    step3.innerHTML = "<b>Cook one of the dinners it gives you.</b> No shop needed. " +
-      "Your first " + FREE_SCANS + " scans are free — you'll know well before you're charged.";
-  }
-  var btn = document.getElementById("go");
-  if (btn) btn.textContent = "Get my " + FREE_SCANS + " free scans";
-  var grandfather = document.getElementById("grandfather");
-  if (grandfather) grandfather.style.display = "block";
-})();
-
-var SUPA = "https://mdcpmzeagmaktthjsxzx.supabase.co/rest/v1/waitlist";
-var KEY  = "sb_publishable_G_nm9Aura-wtk6yZGvZSWQ_Eu8_vNOJ"; // publishable, insert-only by RLS
-
-function platform() {
-  var u = navigator.userAgent || "";
-  // iPadOS 13+ reports as Mac, so the touch check is what actually catches modern iPads
-  if (/iPhone|iPad|iPod/i.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return "ios";
-  if (/Android/i.test(u)) return "android";
-  return "unknown";
-}
-function source() {
-  try { return (new URLSearchParams(location.search).get("s") || "").slice(0, 40) || null; }
-  catch (e) { return null; }
-}
-
-var f = document.getElementById("f"), go = document.getElementById("go"), err = document.getElementById("err");
-
-f.addEventListener("submit", function (ev) {
-  ev.preventDefault();
-  var email = document.getElementById("email").value.trim();
-  var name = document.getElementById("name").value.trim();
-  if (email.indexOf("@") < 1 || email.length < 3) {
-    err.textContent = "That email doesn't look right — mind checking it?";
-    err.style.display = "block";
-    return;
-  }
-  err.style.display = "none";
-  go.disabled = true; go.textContent = "One second…";
-
-  var plat = platform();
-  fetch(SUPA, {
-    method: "POST",
-    headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
-    body: JSON.stringify({ name: name || null, email: email, platform: plat, source: source() })
-  })
-  // 409 = already on the list. That is a success from the person's point of view, so never
-  // show them an error for signing up twice.
-  .then(function (r) { if (!r.ok && r.status !== 409) throw new Error(String(r.status)); show(plat); })
-  .catch(function () {
-    // Capture failed, but do NOT trap someone who wants the app behind our database being up.
-    show(plat);
-  });
-});
-
-function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
-
-function show(plat) {
-  document.getElementById("signup").style.display = "none";
-  var el = document.getElementById("done"), html = "";
-
-  if (plat === "ios" && IOS_TESTFLIGHT_LINK) {
-    html =
-      '<div class="ok"><h2>You\'re in.</h2><p>Rummage runs through TestFlight, which is Apple\'s' +
-      ' app for trying apps before they\'re public. Two taps and you\'re done.</p></div>' +
-      '<a class="cta" href="' + esc(IOS_TESTFLIGHT_LINK) + '">Open TestFlight and install</a>' +
-      '<div class="warn">If it asks you to install TestFlight first, do that, then come back and' +
-      ' tap the button again.</div>';
-  } else if (plat === "android" && ANDROID_GROUP_JOIN && ANDROID_PLAY_OPTIN) {
-    html =
-      '<div class="ok"><h2>You\'re in.</h2><p>Android needs two taps, in this order. The first one' +
-      ' is what unlocks the second — skip it and Google Play will say the app isn\'t available.</p></div>' +
-      '<a class="cta" href="' + esc(ANDROID_GROUP_JOIN) + '">Step 1 — join the tester group</a>' +
-      '<a class="cta" href="' + esc(ANDROID_PLAY_OPTIN) + '">Step 2 — install from Google Play</a>' +
-      '<div class="warn"><b>One catch:</b> use the same Google account your phone uses for the' +
-      ' Play Store. Joining with a different address is the one thing that quietly breaks the' +
-      ' install, and the error Google shows is useless.</div>';
-  } else {
-    html =
-      '<div class="ok"><h2>You\'re on the list.</h2><p>' +
-      (plat === "unknown"
-        ? 'Looks like you\'re on a computer — Rummage is a phone app. I\'ll email you the link; open it on your phone.'
-        : plat === "android"
-          ? 'Android installs through the Google Play tester track, and I have to add your Google account to that track by hand before Play will show you the app. Reply to the email I just sent with the Gmail address your phone uses for the Play Store, and I will add you.'
-          : 'The iPhone build is with Apple. I will email you the moment it is ready.') +
-      '</p></div>' +
-      // only the Android path is waiting on the visitor to send something back; a desktop
-      // visitor was just told to open the link on their phone, and telling them their reply
-      // is "the whole hold-up" would be nonsense.
-      (plat === "android"
-        ? '<div class="warn">That reply is the whole hold-up. The moment I have the address, you are in.</div>'
-        : '<div class="warn">Want it sooner? Reply to that email and tell me what you cooked this' +
-          ' week — that is genuinely the feedback I need most.</div>');
-  }
-  // Say the price on the way in, not on the way out. Someone who installs expecting "free"
-  // and meets a charge later is a refund and a bad review; this is the last honest moment.
-  if (isPaid(plat)) {
-    html += '<div class="warn">Your first ' + FREE_SCANS + ' fridge scans are free. After that it\'s ' +
-      PRICE + ', and you can cancel from your ' +
-      (plat === "ios" ? "Apple" : "Google") + ' account settings at any point before it starts.</div>';
-  }
-  el.innerHTML = html;
-  el.style.display = "block";
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-</script>
+<main>
+  <div class="logo">Rummage<span>.</span></div>
+  <h1>What's in your fridge?</h1>
+  <p>The test is over: Rummage is out. Take a few photos of your fridge and see what you can cook tonight.</p>
+  <a class="store" href="https://apps.apple.com/app/id6793005518">Get it for iPhone</a>
+  <a class="store" href="https://play.google.com/store/apps/details?id=com.rolandskare.rummage">Get it for Android</a>
+  <footer><a href="https://rolandskare-hub.github.io/rummage-legal/">Privacy</a></footer>
+</main>
 </body>
 </html>
